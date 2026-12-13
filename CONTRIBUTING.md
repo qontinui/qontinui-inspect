@@ -28,19 +28,19 @@ Trivial changes (typo fixes, single-line documentation tweaks) do not require a 
 
 ## Code style
 
-This repository follows the conventions documented in `CLAUDE.md` (project root). Highlights:
+This repository follows these conventions:
 
 - Edit existing files in preference to creating new ones; keep changes scoped to the task.
 - No comments unless the _why_ is non-obvious. Don't narrate what well-named code already says.
 - No backwards-compatibility shims unless explicitly requested.
-- For Python: Black + ruff. For TypeScript/JavaScript: project's Prettier + ESLint config. For Rust: `cargo fmt` + `cargo clippy`.
-- Run the test suite before opening a PR. CI will reject unformatted or lint-failing code.
+- Format with `cargo fmt -p qontinui-inspect`, lint with `cargo clippy -p qontinui-inspect --all-targets -- -D warnings`, type-check with `cargo check -p qontinui-inspect --all-targets`, and test with `cargo test -p qontinui-inspect` (the unit tests are `#[cfg(test)]` modules under `src/`). Keep the `-p qontinui-inspect`: the path dependency on `../qontinui-runner/src-tauri` brings qontinui-runner and qontinui-schemas into the build, and `cargo fmt --all` would reformat their sources too. The repository carries no `rustfmt.toml` or `clippy.toml`, so it sets no overrides. All four need the sibling checkouts described in the README's Layout requirement section.
+- The `qontinui CI` workflow (`.github/workflows/qontinui-ci.yml`) runs on every pull request and on pushes to `main` and the `merge-candidate*` branches. Its one job, `build`, runs `cargo fmt -p qontinui-inspect -- --check` and then the clippy, check and test commands above, on Rust 1.95.0. `pre-commit run --all-files` (`.pre-commit-config.yaml`) runs the YAML, JSON, TOML, large-file and merge-conflict checks plus `cargo clippy -- -D warnings` (without `--all-targets`), but not `cargo fmt` or the tests, so run those yourself before opening a pull request.
 
 ## Submitting a change
 
 1. Fork the repository and create a feature branch.
 2. Make your change. Add tests where appropriate.
-3. Run the local checks (lint, format, tests) — the per-repo `README` documents the exact commands.
+3. Run the local checks (format, lint, type-check, tests) — the Code style section above names the commands.
 4. Open a pull request against `main`. Describe the _why_ in the PR body, not the _what_ — the diff already shows the _what_.
 5. Sign the CLA as [`CLA.md`](CLA.md) §7 describes, if you have not signed it already.
 6. A maintainer will review. Expect feedback; we keep the bar high because every change becomes part of the shipped product.
