@@ -249,9 +249,6 @@ jobs:
         env:
           CARGO_BUILD_JOBS: 2
 
-      # Never `cargo test --all`: `--all` would drag in the runner workspace's
-      # suite, which that repo's CI already covers and which needs a Postgres
-      # service plus several more sibling checkouts to run.
       - name: Check
         run: cargo check -p qontinui-inspect --all-targets
         env:
