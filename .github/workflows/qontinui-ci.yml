@@ -116,10 +116,6 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # qontinui-runner's build.rs refuses to build unless this is set; cargo here starts
-  # outside the runner checkout, so its .cargo/config.toml pin is not read. Keep in
-  # step with the pin in qontinui-runner/.cargo/config.toml.
-  POSTGRESQL_VERSION: '=18.6.0'
 
 jobs:
   build:
@@ -167,6 +163,21 @@ jobs:
           test -n "$SCHEMAS_SHA"
           git clone https://github.com/qontinui/qontinui-schemas.git
           git -C qontinui-schemas checkout --detach "$SCHEMAS_SHA"
+        shell: bash
+
+      # qontinui-runner's build.rs refuses to build unless POSTGRESQL_VERSION is
+      # set. Cargo here starts outside the runner checkout, so it does not read
+      # the pin in the runner's .cargo/config.toml; this step does. No line, or
+      # more than one, fails the job here rather than inside a long build.
+      - name: Read the PostgreSQL pin from the runner
+        run: |
+          PIN=$(sed -nE 's/^POSTGRESQL_VERSION = "(=[0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' ../qontinui-runner/.cargo/config.toml)
+          if ! [[ "$PIN" =~ ^=[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::expected exactly one POSTGRESQL_VERSION = \"=X.Y.Z\" line in qontinui-runner/.cargo/config.toml, read: '$PIN'"
+            exit 1
+          fi
+          echo "POSTGRESQL_VERSION read from qontinui-runner/.cargo/config.toml: $PIN"
+          echo "POSTGRESQL_VERSION=$PIN" >> "$GITHUB_ENV"
         shell: bash
 
       # Pinned to match qontinui-runner/rust-toolchain.toml. That file governs
