@@ -70,7 +70,7 @@ split-debuginfo = "packed"
 # The paths, including the version numbers in the directory names, follow
 # `qontinui-runner/Cargo.toml` `[patch.crates-io]`. Change them here when the
 # runner re-vendors. CI fails when the two tables differ, and when cargo does
-# not use a patch (cargo itself only warns about an unused one).
+# not use a patch named here (cargo itself only warns about an unused one).
 [patch.crates-io]
 tao = { path = "../qontinui-runner/vendor/tao-0.37.2" }
 portable-pty = { path = "../qontinui-runner/vendor/portable-pty-0.8.1" }

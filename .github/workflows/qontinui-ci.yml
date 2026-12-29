@@ -202,17 +202,28 @@ jobs:
       - name: Check the patch table against the runner's
         run: |
           # Prints "<crate> <path>" per entry of [patch.crates-io] in $1, sorted.
-          # Comment and blank lines are skipped. Any other line that is not
-          # `name = { path = "..." }` on one line fails the step: this check
-          # does not guess at an entry it cannot read. Errors go to stderr,
+          # Comment and blank lines are skipped. Any other line of that table
+          # that is not `name = { path = "..." }` on one line (a path with
+          # whitespace included) fails the step: this check does not guess at
+          # an entry it cannot read. Errors go to stderr,
           # because the caller captures stdout.
           patch_table() {
-            local body parsed
+            local body parsed other
+            # Only the one `[patch.crates-io]` table is read. A patch written
+            # any other way (a `[patch.crates-io.<name>]` sub-table, another
+            # source's `[patch."..."]` table, a dotted `patch.` key, or
+            # `[replace]`) would be skipped, so its presence fails the step.
+            other=$(grep -nE '^[[:space:]]*(\[+[[:space:]]*"?(patch|replace)"?[[:space:]]*[].]|"?patch"?[[:space:]]*\.)' "$1" | grep -vE '^[0-9]+:[[:space:]]*\[patch\.crates-io\][[:space:]]*(#.*)?$' || true)
+            if [ -n "$other" ]; then
+              echo "::error::$1 declares a patch outside a plain [patch.crates-io] table, which this check does not read:" >&2
+              printf '%s\n' "$other" >&2
+              return 1
+            fi
             body=$(awk '
               /^[ \t]*\[/ { in_table = ($0 ~ /^[ \t]*\[patch\.crates-io\][ \t]*(#.*)?$/); next }
               in_table && $0 !~ /^[ \t]*(#.*)?$/ { print }
             ' "$1")
-            parsed=$(printf '%s\n' "$body" | sed -nE 's/^[[:space:]]*"?([A-Za-z0-9_-]+)"?[[:space:]]*=[[:space:]]*\{[[:space:]]*path[[:space:]]*=[[:space:]]*"([^"]+)"[[:space:]]*\}[[:space:]]*(#.*)?$/\1 \2/p')
+            parsed=$(printf '%s\n' "$body" | sed -nE 's/^[[:space:]]*"?([A-Za-z0-9_-]+)"?[[:space:]]*=[[:space:]]*\{[[:space:]]*path[[:space:]]*=[[:space:]]*"([^"[:space:]]+)"[[:space:]]*\}[[:space:]]*(#.*)?$/\1 \2/p')
             if [ -z "$body" ]; then
               echo "::error::$1 has no entry under [patch.crates-io]" >&2
               return 1
@@ -247,6 +258,9 @@ jobs:
               echo "patch table agrees for $crate: Cargo.toml '$ours' = qontinui-runner/Cargo.toml '$theirs'"
             fi
           done
+          # The names this repo patches, for the "patches are used" step below,
+          # so a patch added to the table later is checked there too.
+          echo "PATCHED_CRATES=$(printf '%s\n' "$OURS" | awk '{ print $1 }' | tr '\n' ' ')" >> "$GITHUB_ENV"
           exit "$FAILED"
         shell: bash
 
@@ -343,7 +357,9 @@ jobs:
         run: |
           cargo metadata --format-version 1 > "$RUNNER_TEMP/cargo-metadata.json"
           FAILED=0
-          for crate in tao portable-pty; do
+          # PATCHED_CRATES is every crate named in this repo's
+          # [patch.crates-io], written by the table check above.
+          for crate in ${PATCHED_CRATES:?the patch table check did not set PATCHED_CRATES}; do
             found=$(jq -r --arg n "$crate" '.packages[] | select(.name == $n) | "\(.name) \(.version) source=\(.source // "none") manifest=\(.manifest_path)"' "$RUNNER_TEMP/cargo-metadata.json")
             if [ -z "$found" ]; then
               echo "::error::patch not verified for '$crate': cargo metadata has no package of that name, so nothing shows the vendored copy is built."
@@ -352,14 +368,20 @@ jobs:
             fi
             printf '%s\n' "$found"
             unpatched=$(jq -r --arg n "$crate" '.packages[] | select(.name == $n) | select(.source != null or (.manifest_path | contains("/qontinui-runner/vendor/") | not)) | "\(.version) source=\(.source // "none") manifest=\(.manifest_path)"' "$RUNNER_TEMP/cargo-metadata.json")
-            if [ -n "$unpatched" ]; then
-              echo "::error::patch not used for '$crate': expected every '$crate' package to have no source and a manifest under qontinui-runner/vendor/, found: $(printf '%s' "$unpatched" | tr '\n' ';')"
+            if [ -n "$unpatched" ] && [ "$(printf '%s\n' "$unpatched" | wc -l)" = "$(printf '%s\n' "$found" | wc -l)" ]; then
+              echo "::error::patch not used for '$crate': no '$crate' package comes from qontinui-runner/vendor/, found: $(printf '%s' "$unpatched" | tr '\n' ';')"
+              FAILED=1
+            elif [ -n "$unpatched" ]; then
+              echo "::error::patch covers only part of '$crate': the vendored copy is built, and so is a second, unpatched version: $(printf '%s' "$unpatched" | tr '\n' ';')"
               FAILED=1
             fi
           done
           if ! git diff --quiet -- Cargo.lock; then
             # One line per [[package]] block (blocks are separated by blank
-            # lines), then the names of the blocks only one side has.
+            # lines), then the names of the blocks only one side has. This
+            # counts every entry whose block differs, dependents and removed
+            # entries included, so it is larger than cargo's "Locking N
+            # packages", and it is 0 when only `[[patch.unused]]` differs.
             blocks() { awk 'BEGIN { RS = "" } { gsub(/\n/, " "); print }' | sort; }
             CHANGED=$(comm -3 <(git show :Cargo.lock | blocks) <(blocks < Cargo.lock) | sed -nE 's/^\t?\[\[package\]\] name = "([^"]+)".*/\1/p' | sort -u | wc -l)
             echo "::warning::Cargo.lock is stale: the committed file no longer satisfies the manifests, and cargo re-resolved it for this run. $CHANGED package entries differ from the committed file. The cargo steps of this run use the re-resolved lock. Refresh Cargo.lock in this repo."
