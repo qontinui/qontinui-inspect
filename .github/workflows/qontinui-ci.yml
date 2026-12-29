@@ -116,6 +116,18 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # The job clones qontinui-runner unpinned and runs cargo without `--locked`,
+  # so when the runner's manifests move ahead of this repo's Cargo.lock, cargo
+  # re-resolves the missing part. By default it takes the newest version of
+  # each package, whatever compiler that version needs. With `fallback` it
+  # prefers versions whose declared `rust-version` the running compiler meets,
+  # which here is the toolchain pinned in "Setup Rust" below. Run 52223544704
+  # (2026-12-28) is the red this prevents: 103 packages were re-resolved, one
+  # of them cargo-platform 0.3.5, which needs rustc 1.97, and Clippy failed on
+  # the pinned 1.95.0 in a pull request that had touched only this file.
+  # It reads only a declared `rust-version`: a crate that needs a newer compiler
+  # without declaring it is still picked.
+  CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
 
 jobs:
   build:
@@ -178,6 +190,64 @@ jobs:
           fi
           echo "POSTGRESQL_VERSION read from qontinui-runner/.cargo/config.toml: $PIN"
           echo "POSTGRESQL_VERSION=$PIN" >> "$GITHUB_ENV"
+        shell: bash
+
+      # Cargo reads `[patch]` only from the root manifest of the workspace being
+      # built, so the runner's vendored `tao` and `portable-pty` reach this build
+      # through a copy of the runner's table in this repo's Cargo.toml. The copy
+      # goes stale when the runner re-vendors, adds a patch or drops one, and
+      # cargo says nothing about it. This step compares the two tables and fails
+      # the job here, before any cargo step. When it is red, change this repo's
+      # `[patch.crates-io]` to match the runner's.
+      - name: Check the patch table against the runner's
+        run: |
+          # Prints "<crate> <path>" per entry of [patch.crates-io] in $1, sorted.
+          # Comment and blank lines are skipped. Any other line that is not
+          # `name = { path = "..." }` on one line fails the step: this check
+          # does not guess at an entry it cannot read. Errors go to stderr,
+          # because the caller captures stdout.
+          patch_table() {
+            local body parsed
+            body=$(awk '
+              /^[ \t]*\[/ { in_table = ($0 ~ /^[ \t]*\[patch\.crates-io\][ \t]*(#.*)?$/); next }
+              in_table && $0 !~ /^[ \t]*(#.*)?$/ { print }
+            ' "$1")
+            parsed=$(printf '%s\n' "$body" | sed -nE 's/^[[:space:]]*"?([A-Za-z0-9_-]+)"?[[:space:]]*=[[:space:]]*\{[[:space:]]*path[[:space:]]*=[[:space:]]*"([^"]+)"[[:space:]]*\}[[:space:]]*(#.*)?$/\1 \2/p')
+            if [ -z "$body" ]; then
+              echo "::error::$1 has no entry under [patch.crates-io]" >&2
+              return 1
+            fi
+            if [ "$(printf '%s\n' "$body" | wc -l)" != "$(printf '%s\n' "$parsed" | grep -c .)" ]; then
+              echo "::error::$1 [patch.crates-io] has a line this check cannot read (expected one \`name = { path = \"...\" }\` per line):" >&2
+              printf '%s\n' "$body" >&2
+              return 1
+            fi
+            printf '%s\n' "$parsed" | sort
+          }
+          RUNNER=$(patch_table ../qontinui-runner/Cargo.toml)
+          OURS=$(patch_table Cargo.toml)
+          path_of() { printf '%s\n' "$1" | awk -v c="$2" '$1 == c { print $2 }'; }
+          FAILED=0
+          for crate in $(printf '%s\n%s\n' "$RUNNER" "$OURS" | awk '{ print $1 }' | sort -u); do
+            theirs=$(path_of "$RUNNER" "$crate")
+            ours=$(path_of "$OURS" "$crate")
+            if [ -z "$theirs" ]; then
+              echo "::error::patch table differs for '$crate': Cargo.toml has '$ours', qontinui-runner/Cargo.toml has no such entry. Remove it here."
+              FAILED=1
+            elif [ -z "$ours" ]; then
+              echo "::error::patch table differs for '$crate': qontinui-runner/Cargo.toml has '$theirs', Cargo.toml has no such entry. Add $crate = { path = \"../qontinui-runner/$theirs\" } here."
+              FAILED=1
+            elif [ "$ours" != "../qontinui-runner/$theirs" ]; then
+              echo "::error::patch table differs for '$crate': Cargo.toml has '$ours', qontinui-runner/Cargo.toml has '$theirs' (expected '../qontinui-runner/$theirs' here)."
+              FAILED=1
+            elif [ ! -f "../qontinui-runner/$theirs/Cargo.toml" ]; then
+              echo "::error::patch for '$crate': Cargo.toml has '$ours', qontinui-runner/Cargo.toml has '$theirs', and that directory has no Cargo.toml in the runner checkout."
+              FAILED=1
+            else
+              echo "patch table agrees for $crate: Cargo.toml '$ours' = qontinui-runner/Cargo.toml '$theirs'"
+            fi
+          done
+          exit "$FAILED"
         shell: bash
 
       # Pinned to match qontinui-runner/rust-toolchain.toml. That file governs
@@ -251,6 +321,55 @@ jobs:
       # repos gate their own formatting in their own CI.
       - name: Format
         run: cargo fmt -p qontinui-inspect -- --check
+
+      # `cargo fmt` does not resolve, so the `cargo metadata` below is the job's
+      # first resolve and the command that rewrites Cargo.lock when the lock no
+      # longer satisfies the manifests. Two things are read from it.
+      #
+      # 1. That cargo used the two patches. Cargo only warns when a patch is not
+      #    used (a version the vendored copy does not match, for example), and
+      #    the build then goes back to the unpatched crates.io crate without an
+      #    error. A patched package has no `source` and its manifest is in the
+      #    runner's vendor directory. Presence is asserted first, so the check
+      #    cannot pass because the crate left the tree.
+      # 2. Whether the committed Cargo.lock is stale. The resolver setting in
+      #    `env:` above keeps a stale lock building, so nothing else reports it.
+      #    The report only warns and never fails the job by itself; it must stay
+      #    after the `cargo metadata`, which is what makes the difference
+      #    visible. It runs after a failed patch check too, because a stale lock
+      #    is the usual reason a patch stops applying: the re-resolve takes the
+      #    newest tauri line, and that can need a `tao` the vendored copy is not.
+      - name: Check the patches are used, and report lock drift
+        run: |
+          cargo metadata --format-version 1 > "$RUNNER_TEMP/cargo-metadata.json"
+          FAILED=0
+          for crate in tao portable-pty; do
+            found=$(jq -r --arg n "$crate" '.packages[] | select(.name == $n) | "\(.name) \(.version) source=\(.source // "none") manifest=\(.manifest_path)"' "$RUNNER_TEMP/cargo-metadata.json")
+            if [ -z "$found" ]; then
+              echo "::error::patch not verified for '$crate': cargo metadata has no package of that name, so nothing shows the vendored copy is built."
+              FAILED=1
+              continue
+            fi
+            printf '%s\n' "$found"
+            unpatched=$(jq -r --arg n "$crate" '.packages[] | select(.name == $n) | select(.source != null or (.manifest_path | contains("/qontinui-runner/vendor/") | not)) | "\(.version) source=\(.source // "none") manifest=\(.manifest_path)"' "$RUNNER_TEMP/cargo-metadata.json")
+            if [ -n "$unpatched" ]; then
+              echo "::error::patch not used for '$crate': expected every '$crate' package to have no source and a manifest under qontinui-runner/vendor/, found: $(printf '%s' "$unpatched" | tr '\n' ';')"
+              FAILED=1
+            fi
+          done
+          if ! git diff --quiet -- Cargo.lock; then
+            # One line per [[package]] block (blocks are separated by blank
+            # lines), then the names of the blocks only one side has.
+            blocks() { awk 'BEGIN { RS = "" } { gsub(/\n/, " "); print }' | sort; }
+            CHANGED=$(comm -3 <(git show :Cargo.lock | blocks) <(blocks < Cargo.lock) | sed -nE 's/^\t?\[\[package\]\] name = "([^"]+)".*/\1/p' | sort -u | wc -l)
+            echo "::warning::Cargo.lock is stale: the committed file no longer satisfies the manifests, and cargo re-resolved it for this run. $CHANGED package entries differ from the committed file. The cargo steps of this run use the re-resolved lock. Refresh Cargo.lock in this repo."
+            git diff --stat -- Cargo.lock
+            if [ "$FAILED" != 0 ]; then
+              echo "::error::the re-resolve above is the likely cause of the unused patch: cargo moved a dependent to a release that needs a version the vendored copy is not. Re-seed Cargo.lock from the runner's, as qontinui/qontinui-inspect#20 did."
+            fi
+          fi
+          exit "$FAILED"
+        shell: bash
 
       # Same scoping rationale. clippy only applies its lint driver to workspace
       # members (here just `.`), but naming the package makes that explicit

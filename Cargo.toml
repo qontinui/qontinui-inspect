@@ -60,3 +60,17 @@ unused_mut = "allow"
 [profile.dev]
 debug = 0
 split-debuginfo = "packed"
+
+# The runner patches these two crates in its own workspace root. Cargo reads
+# `[patch]` only from the root manifest of the workspace being built, and this
+# repo is a workspace of its own (see above), so the runner's table does not
+# reach this build: without the table below the inspector compiles the
+# unpatched crates.io `tao` and `portable-pty`.
+#
+# The paths, including the version numbers in the directory names, follow
+# `qontinui-runner/Cargo.toml` `[patch.crates-io]`. Change them here when the
+# runner re-vendors. CI fails when the two tables differ, and when cargo does
+# not use a patch (cargo itself only warns about an unused one).
+[patch.crates-io]
+tao = { path = "../qontinui-runner/vendor/tao-0.37.2" }
+portable-pty = { path = "../qontinui-runner/vendor/portable-pty-0.8.1" }
