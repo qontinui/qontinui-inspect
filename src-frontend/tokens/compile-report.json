@@ -1,0 +1,393 @@
+{
+  "schema": 1,
+  "name": "qontinui-inspect",
+  "groups": {
+    "color": {
+      "state": "in_use",
+      "leaves": 20,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 0,
+        "in_use": 20
+      }
+    },
+    "type": {
+      "state": "mixed",
+      "leaves": 9,
+      "counts": {
+        "declared": 0,
+        "resolved": 3,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 0,
+        "in_use": 6
+      }
+    },
+    "space": {
+      "state": "mixed",
+      "leaves": 15,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 1,
+        "in_use": 14
+      }
+    },
+    "layout": {
+      "state": "mixed",
+      "leaves": 4,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 2,
+        "in_use": 2
+      }
+    },
+    "motion": {
+      "state": "undeclared",
+      "leaves": 1,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 1
+      }
+    },
+    "states": {
+      "state": "undeclared",
+      "leaves": 0,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 0
+      }
+    },
+    "budgets": {
+      "state": "undeclared",
+      "leaves": 1,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 1
+      }
+    },
+    "thresholds": {
+      "state": "undeclared",
+      "leaves": 0,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 0
+      }
+    },
+    "imagery": {
+      "state": "undeclared",
+      "leaves": 0,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 0
+      }
+    },
+    "exceptions": {
+      "state": "undeclared",
+      "leaves": 0,
+      "counts": {
+        "declared": 0,
+        "resolved": 0,
+        "authored": 0,
+        "derived": 0,
+        "undeclared": 0
+      }
+    }
+  },
+  "identity": {
+    "state": "in_use",
+    "system_fallbacks": [
+      "color.role.link"
+    ]
+  },
+  "undeclared": [
+    {
+      "path": "budgets.shell.max_pinned_share",
+      "reason": "The app pins nothing to the window while the page scrolls."
+    },
+    {
+      "path": "layout.breakpoint.md",
+      "reason": "The stylesheet has no width condition: one layout serves every window size."
+    },
+    {
+      "path": "layout.shell.bar",
+      "reason": "The app pins nothing to the window while the page scrolls."
+    },
+    {
+      "path": "motion.duration",
+      "reason": "Nothing in the app moves or fades: the stylesheet has no transition and no animation."
+    },
+    {
+      "path": "space.depth",
+      "reason": "The app draws no shadow."
+    }
+  ],
+  "unverified_provenance": [],
+  "resolved_from": [
+    {
+      "package": "@qontinui/design-tokens",
+      "ref": "415be4535ac4deae2201ed4601084b4a948eef10",
+      "version": "1.3.0",
+      "sha": "415be4535ac4deae2201ed4601084b4a948eef10",
+      "label": "@qontinui/design-tokens@415be4535ac4deae2201ed4601084b4a948eef10"
+    }
+  ],
+  "resolved_leaves": [
+    {
+      "path": "type.weight.bold",
+      "source": "resolved(@qontinui/design-tokens@415be4535ac4deae2201ed4601084b4a948eef10)"
+    },
+    {
+      "path": "type.weight.regular",
+      "source": "resolved(@qontinui/design-tokens@415be4535ac4deae2201ed4601084b4a948eef10)"
+    },
+    {
+      "path": "type.weight.semibold",
+      "source": "resolved(@qontinui/design-tokens@415be4535ac4deae2201ed4601084b4a948eef10)"
+    }
+  ],
+  "derived": [],
+  "imports_shadowed": [],
+  "out_of_band": [],
+  "next_undeclared_group": "motion",
+  "conditions": {
+    "wide": {
+      "state": "undeclared",
+      "media": null,
+      "reason": null,
+      "rules": 18,
+      "undeclared": [
+        "layout.breakpoint.md"
+      ]
+    },
+    "short": {
+      "state": "undeclared",
+      "media": null,
+      "reason": null,
+      "rules": 4,
+      "undeclared": [
+        "layout.shell.bar",
+        "budgets.shell.max_pinned_share"
+      ]
+    }
+  },
+  "in_use": [
+    {
+      "path": "color.highlight.hover",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.highlight.hover-text",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.highlight.selected",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.highlight.target",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.highlight.target-hover",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.highlight.text",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.accent",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.accent-hover",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.accent-text",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.border",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.control",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.control-hover",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.control-text",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.field",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.field-text",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.muted",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.surface",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.role.text",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.surface.code",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "color.surface.inset",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "layout.property-name.width",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "layout.ref-field.width",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.border.width",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.radius.lg",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.radius.md",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.radius.sm",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.0-5",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.0-75",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.1",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.1-25",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.1-5",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.2",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.2-5",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.3",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.4",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "space.scale.px",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "type.family.mono",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "type.family.sans",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "type.scale.lg",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "type.scale.md",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "type.scale.sm",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    },
+    {
+      "path": "type.scale.xs",
+      "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+    }
+  ],
+  "main_colours": [
+    {
+      "path": "color.highlight.hover",
+      "name": "Yellow",
+      "used_for": "Marks the element under the pointer, in the window and on the screen.",
+      "state": "in_use",
+      "value": "#eab308"
+    },
+    {
+      "path": "color.highlight.selected",
+      "name": "Blue",
+      "used_for": "Marks the selected element, in the window and on the screen, and fills the main buttons.",
+      "state": "in_use",
+      "value": "#3b82f6"
+    },
+    {
+      "path": "color.highlight.target",
+      "name": "Green",
+      "used_for": "Marks the focused element and every match of a selector, in the window and on the screen.",
+      "state": "in_use",
+      "value": "#10b981"
+    }
+  ],
+  "without": {
+    "color.role.link": "The app has no link."
+  }
+}

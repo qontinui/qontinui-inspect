@@ -14,8 +14,9 @@
 //
 // Events listened to: element-hovered, element-focused.
 //
-// Highlight palette (in-UI and on-screen overlay alike):
-//   hover yellow #eab308, selected blue #3b82f6, focus / match green #10b981.
+// Highlight palette (in-UI and on-screen overlay alike): hover yellow,
+// selected blue, focus / match green. The values are the `color.highlight.*`
+// tokens of design/language.dtcg.json.
 
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;

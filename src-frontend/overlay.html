@@ -10,6 +10,7 @@
       it outlines. Each rect is window-relative and already inflated by the
       border width, so the stroke sits just outside the target element.
     -->
+    <link rel="stylesheet" href="tokens/tokens.css" />
     <style>
       html,
       body {
@@ -25,7 +26,17 @@
         position: absolute;
         box-sizing: border-box;
         border-style: solid;
-        border-radius: 2px;
+        border-radius: var(--dk-space-radius-sm);
+      }
+      .outline-hover {
+        border-color: var(--dk-color-highlight-hover);
+      }
+      .outline-selected {
+        border-color: var(--dk-color-highlight-selected);
+      }
+      .outline-focus,
+      .outline-match {
+        border-color: var(--dk-color-highlight-target);
       }
     </style>
   </head>
@@ -36,7 +47,7 @@
 
       // The last draw received, in PHYSICAL pixels as the backend sent it, so
       // it can be re-rendered when the CSS scale changes.
-      // draw = { seq, kind, color, border, rects: [{x, y, width, height}] } | null
+      // draw = { seq, kind, border, rects: [{x, y, width, height}] } | null
       let lastDraw = null;
       let lastSeq = 0;
 
@@ -45,13 +56,12 @@
         if (!draw) return;
         for (const r of draw.rects) {
           const el = document.createElement("div");
-          el.className = "outline";
+          el.className = `outline outline-${draw.kind}`;
           el.style.left = `${r.x}px`;
           el.style.top = `${r.y}px`;
           el.style.width = `${r.width}px`;
           el.style.height = `${r.height}px`;
           el.style.borderWidth = `${draw.border}px`;
-          el.style.borderColor = draw.color;
           document.body.appendChild(el);
         }
       }

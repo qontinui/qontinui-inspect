@@ -1,0 +1,552 @@
+{
+  "$extensions": {
+    "qontinui": {
+      "name": "qontinui-inspect",
+      "import": [
+        {
+          "package": "@qontinui/design-tokens",
+          "ref": "415be4535ac4deae2201ed4601084b4a948eef10",
+          "groups": [
+            "fontWeights"
+          ]
+        }
+      ],
+      "main_colours": [
+        {
+          "path": "color.highlight.hover",
+          "name": "Yellow",
+          "used_for": "Marks the element under the pointer, in the window and on the screen."
+        },
+        {
+          "path": "color.highlight.selected",
+          "name": "Blue",
+          "used_for": "Marks the selected element, in the window and on the screen, and fills the main buttons."
+        },
+        {
+          "path": "color.highlight.target",
+          "name": "Green",
+          "used_for": "Marks the focused element and every match of a selector, in the window and on the screen."
+        }
+      ],
+      "without": {
+        "color.role.link": "The app has no link."
+      }
+    }
+  },
+  "color": {
+    "highlight": {
+      "hover": {
+        "$type": "color",
+        "$value": "#eab308",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "hover-text": {
+        "$type": "color",
+        "$value": "{color.surface.inset}",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "#3b82f6",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "target": {
+        "$type": "color",
+        "$value": "#10b981",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "target-hover": {
+        "$type": "color",
+        "$value": "#059669",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    },
+    "surface": {
+      "inset": {
+        "$type": "color",
+        "$value": "#111827",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "code": {
+        "$type": "color",
+        "$value": "#0b1220",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    },
+    "role": {
+      "surface": {
+        "$type": "color",
+        "$value": "#1f2937",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#f3f4f6",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#9ca3af",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#374151",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.highlight.selected}",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "accent-hover": {
+        "$type": "color",
+        "$value": "#2563eb",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "accent-text": {
+        "$type": "color",
+        "$value": "{color.highlight.text}",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "control": {
+        "$type": "color",
+        "$value": "#4b5563",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "control-hover": {
+        "$type": "color",
+        "$value": "#6b7280",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "control-text": {
+        "$type": "color",
+        "$value": "{color.highlight.text}",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "field": {
+        "$type": "color",
+        "$value": "{color.surface.inset}",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "field-text": {
+        "$type": "color",
+        "$value": "{color.role.text}",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    }
+  },
+  "type": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": "-apple-system, \"Segoe UI\", sans-serif",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": "monospace",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    },
+    "scale": {
+      "xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    }
+  },
+  "space": {
+    "scale": {
+      "px": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "0-5": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "0-75": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "1": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "1-25": {
+        "$type": "dimension",
+        "$value": {
+          "value": 5,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "1-5": {
+        "$type": "dimension",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "2": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "2-5": {
+        "$type": "dimension",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "3": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    },
+    "radius": {
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    },
+    "border": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    },
+    "depth": {
+      "$extensions": {
+        "qontinui": {
+          "source": "undeclared",
+          "reason": "The app draws no shadow."
+        }
+      }
+    }
+  },
+  "layout": {
+    "property-name": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 130,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    },
+    "ref-field": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 200,
+          "unit": "px"
+        },
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-inspect@a24d50e63e6409960db44f08d028006682e54f91)"
+          }
+        }
+      }
+    },
+    "breakpoint": {
+      "md": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "The stylesheet has no width condition: one layout serves every window size."
+          }
+        }
+      }
+    },
+    "shell": {
+      "bar": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "The app pins nothing to the window while the page scrolls."
+          }
+        }
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$extensions": {
+        "qontinui": {
+          "source": "undeclared",
+          "reason": "Nothing in the app moves or fades: the stylesheet has no transition and no animation."
+        }
+      }
+    }
+  },
+  "budgets": {
+    "shell": {
+      "max_pinned_share": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "The app pins nothing to the window while the page scrolls."
+          }
+        }
+      }
+    }
+  }
+}

@@ -58,7 +58,8 @@ pub const OVERLAY_DRAW_EVENT: &str = "overlay-draw";
 /// covers the element's own edge pixels.
 pub const BORDER_PX: i32 = 3;
 
-/// What an overlay outline means, which fixes its colour.
+/// What an overlay outline means. It fixes the outline's colour: the page has
+/// one `.outline-<kind>` rule per kind, whose value is a compiled design token.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum OverlayKind {
@@ -66,17 +67,6 @@ pub enum OverlayKind {
     Selected,
     Focus,
     Match,
-}
-
-impl OverlayKind {
-    /// Colour, matching the inspector's in-UI highlight palette.
-    pub fn color(self) -> &'static str {
-        match self {
-            OverlayKind::Hover => "#eab308",
-            OverlayKind::Selected => "#3b82f6",
-            OverlayKind::Focus | OverlayKind::Match => "#10b981",
-        }
-    }
 }
 
 /// A rectangle relative to the overlay window's top-left corner.
@@ -158,7 +148,6 @@ pub struct OverlayDraw {
     /// `get_overlay_state` pull can arrive in either order.
     pub seq: u64,
     pub kind: OverlayKind,
-    pub color: String,
     pub border: i32,
     pub rects: Vec<OverlayRect>,
 }
@@ -254,7 +243,6 @@ impl OverlayInner {
         let draw = OverlayDraw {
             seq: self.next_seq(),
             kind,
-            color: kind.color().to_string(),
             border: BORDER_PX,
             rects,
         };
@@ -443,12 +431,44 @@ mod tests {
         assert_eq!(state.last().unwrap().seq, 8 * 200);
     }
 
+    /// The token a kind is drawn in. A new kind does not compile without one.
+    fn highlight_token(kind: OverlayKind) -> &'static str {
+        match kind {
+            OverlayKind::Hover => "--dk-color-highlight-hover",
+            OverlayKind::Selected => "--dk-color-highlight-selected",
+            OverlayKind::Focus | OverlayKind::Match => "--dk-color-highlight-target",
+        }
+    }
+
     #[test]
-    fn colours_match_the_palette() {
-        assert_eq!(OverlayKind::Hover.color(), "#eab308");
-        assert_eq!(OverlayKind::Selected.color(), "#3b82f6");
-        assert_eq!(OverlayKind::Focus.color(), "#10b981");
-        assert_eq!(OverlayKind::Match.color(), "#10b981");
+    fn overlay_page_has_a_colour_rule_for_every_kind() {
+        let page = include_str!("../src-frontend/overlay.html");
+        let tokens = include_str!("../src-frontend/tokens/tokens.css");
+        // serde refuses an unknown kind by naming every kind, so none is missed.
+        let refusal = serde_json::from_str::<OverlayKind>("\"?\"")
+            .unwrap_err()
+            .to_string();
+        let kinds: Vec<&str> = refusal.split('`').skip(3).step_by(2).collect();
+        assert!(!kinds.is_empty(), "no kinds read from: {refusal}");
+        for name in kinds {
+            let token = highlight_token(serde_json::from_value(name.into()).unwrap());
+            let class = format!(".outline-{name}");
+            let rules: Vec<&str> = page
+                .split('}')
+                .filter_map(|rule| rule.split_once('{'))
+                .filter(|(selectors, _)| selectors.split(',').any(|s| s.trim() == class))
+                .map(|(_, body)| body.trim())
+                .collect();
+            assert_eq!(
+                rules,
+                [format!("border-color: var({token});")],
+                "the rules of {class} in overlay.html"
+            );
+            assert!(
+                tokens.contains(&format!("{token}: ")),
+                "tokens.css does not define {token}"
+            );
+        }
     }
 
     #[test]

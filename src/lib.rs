@@ -25,11 +25,12 @@
 //!   with its match count against the cached snapshot (see `selector.rs`).
 //! - [x] 4c In-target-app overlay — a transparent, click-through, always-on-top
 //!   `overlay` window outlines elements on screen (see `overlay.rs`), in the
-//!   same palette as the in-UI highlights: hover yellow (#eab308), selected
-//!   blue (#3b82f6), focused / selector match green (#10b981). Unsupported
-//!   on macOS (no `macos-private-api`) and on Linux Wayland sessions; those
-//!   return `overlay unsupported on <os>: <reason>` and the in-UI
-//!   highlighting remains.
+//!   same palette as the in-UI highlights: hover yellow, selected blue,
+//!   focused / selector match green (the `color.highlight.*` tokens of
+//!   `design/language.dtcg.json`). Unsupported on macOS (no
+//!   `macos-private-api`) and on Linux Wayland sessions; those return
+//!   `overlay unsupported on <os>: <reason>` and the in-UI highlighting
+//!   remains.
 //!
 //! # Architecture note
 //!
