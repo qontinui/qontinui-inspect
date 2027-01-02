@@ -1,0 +1,8 @@
+{
+  "name": "qontinui-inspect-design-kit-tool",
+  "private": true,
+  "description": "The design-kit CLI, used by .github/workflows/qontinui-ci.yml and CONTRIBUTING.md. Not an app dependency: the app has no npm step.",
+  "dependencies": {
+    "@qontinui/design-kit": "github:qontinui/qontinui-design-kit#v0.6.0"
+  }
+}

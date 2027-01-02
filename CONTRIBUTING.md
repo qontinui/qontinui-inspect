@@ -34,7 +34,53 @@ This repository follows these conventions:
 - No comments unless the _why_ is non-obvious. Don't narrate what well-named code already says.
 - No backwards-compatibility shims unless explicitly requested.
 - Format with `cargo fmt -p qontinui-inspect`, lint with `cargo clippy -p qontinui-inspect --all-targets -- -D warnings`, type-check with `cargo check -p qontinui-inspect --all-targets`, and test with `cargo test -p qontinui-inspect` (the unit tests are `#[cfg(test)]` modules under `src/`). Keep the `-p qontinui-inspect`: the path dependency on `../qontinui-runner/src-tauri` brings qontinui-runner and qontinui-schemas into the build, and `cargo fmt --all` would reformat their sources too. The repository carries no `rustfmt.toml` or `clippy.toml`, so it sets no overrides. All four need the sibling checkouts described in the README's Layout requirement section.
-- The `qontinui CI` workflow (`.github/workflows/qontinui-ci.yml`) runs on every pull request and on pushes to `main` and the `merge-candidate*` branches. Its one job, `build`, runs `cargo fmt -p qontinui-inspect -- --check` and then the clippy, check and test commands above, on Rust 1.95.0. `pre-commit run --all-files` (`.pre-commit-config.yaml`) runs the YAML, JSON, TOML, large-file and merge-conflict checks plus `cargo clippy -- -D warnings` (without `--all-targets`), but not `cargo fmt` or the tests, so run those yourself before opening a pull request.
+- The `qontinui CI` workflow (`.github/workflows/qontinui-ci.yml`) runs on every pull request and on pushes to `main` and the `merge-candidate*` branches. Its one job, `build`, first checks `design/` (next bullet), then runs `cargo fmt -p qontinui-inspect -- --check` and the clippy, check and test commands above, on Rust 1.95.0. `pre-commit run --all-files` (`.pre-commit-config.yaml`) runs the YAML, JSON, TOML, large-file and merge-conflict checks plus `cargo clippy -- -D warnings` (without `--all-targets`), but not `cargo fmt` or the tests, so run those yourself before opening a pull request.
+- Style values (colours, typefaces, sizes, spacing), pictures, videos and fonts: see "Style values and pictures" below.
+
+### Style values and pictures
+
+`design/language.dtcg.json` holds the style values. `src-frontend/styles.css` and `src-frontend/overlay.html` read them as `var(--dk-…)`. `design/assets.json` says what each picture, video and font is. design-kit writes `src-frontend/tokens/` and `design/compiled.json`; never edit those by hand.
+
+Run every command from the repository root. Install design-kit once (Node 20 or later; CI uses 22):
+
+```bash
+npm ci --prefix design/kit
+```
+
+To change a style value, edit `design/language.dtcg.json`, then compile:
+
+```bash
+design/kit/node_modules/.bin/design-kit compile --out src-frontend/tokens
+```
+
+To add a picture, a video or a font:
+
+1. Put the file in `src-frontend/media/<category>/`. The category is `brand`, `icons`, `images`, `video` or `fonts`. Everything in `src-frontend/` ships inside the app.
+2. Add its entry to `files` in `design/assets.json`. Leave out `sha256` and `bytes`; step 3 fills them. CI refuses a new file unless the entry says where it comes from (`origin`), by what right it is used (`licence`) and whether AI made it (`ai_generated`). A font needs `family` and takes no `alt`. An example for a picture:
+
+   ```json
+   {
+     "path": "src-frontend/media/images/no-target.png",
+     "category": "images",
+     "title": "No target",
+     "used_for": "Shown while no application is being inspected.",
+     "alt": "An empty window",
+     "origin": "created",
+     "licence": "own",
+     "ai_generated": false
+   }
+   ```
+
+3. Run these in this order, and commit what they write:
+
+   ```bash
+   git add src-frontend/media
+   design/kit/node_modules/.bin/design-kit assets sync
+   design/kit/node_modules/.bin/design-kit compile --out src-frontend/tokens
+   design/kit/node_modules/.bin/design-kit assets check
+   ```
+
+After replacing a picture, correct its entry too. The app's icon files stay in `icons/`, where `tauri.conf.json` names them; their entries are under `framework_placed`.
 
 ## Submitting a change
 

@@ -145,6 +145,57 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # design/language.dtcg.json holds the values of the app's style and
+      # design/assets.json says what each picture is. The three design-kit steps
+      # need no sibling clones, so they run before them and the long build. The
+      # window loads plain files, so the app itself has no npm step: the kit has
+      # its own lock file and node_modules.
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "22"
+
+      - name: Install design-kit (pinned by design/kit/package-lock.json)
+        run: npm ci --prefix design/kit --no-audit --no-fund
+        shell: bash
+
+      # Red when a generated file was edited, or the source was edited without a
+      # compile. A file added to src-frontend/tokens/ is not noticed. The compile
+      # builds @qontinui/design-tokens at the commit the source names.
+      - name: The compiled style is current
+        env:
+          DESIGN_KIT_CACHE: ${{ runner.temp }}/design-kit-cache
+        run: |
+          rc=0
+          design/kit/node_modules/.bin/design-kit compile --check --out src-frontend/tokens || rc=$?
+          if [ "$rc" = 1 ]; then
+            echo "::error file=design/language.dtcg.json::the committed style is not a fresh compile of design/. Compile it as CONTRIBUTING.md says under 'Style values and pictures' and commit the result; do not edit the generated files."
+          elif [ "$rc" != 0 ]; then
+            echo "::error file=design/language.dtcg.json::design-kit compile exited $rc: the source was refused or the tool failed. Read the lines above; this says nothing about drift."
+          fi
+          exit "$rc"
+        shell: bash
+
+      # A pull request and a merge candidate are judged against the branch they
+      # land on, where a new file needs a known origin, licence and AI mark. The
+      # checkout is shallow, so the step fetches that branch first.
+      - name: Every media file is declared
+        env:
+          PR_BASE: ${{ github.base_ref }}
+        run: |
+          base=""
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            pull_request:*) base="$PR_BASE" ;;
+            push:refs/heads/merge-candidate*) base=main ;;
+          esac
+          if [ -n "$base" ]; then
+            git fetch --no-tags --depth=1 origin "+refs/heads/$base:refs/remotes/origin/$base"
+            design/kit/node_modules/.bin/design-kit assets check --base "origin/$base"
+          else
+            design/kit/node_modules/.bin/design-kit assets check
+          fi
+        shell: bash
+
       # This crate path-depends on a SIBLING REPOSITORY:
       #
       #   qontinui-inspect/Cargo.toml
