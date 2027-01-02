@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "title": "Qontinui Inspector",
+  "framework": "tauri-html",
+  "identity": {
+    "logo": "undecided",
+    "stands_in": "The name Qontinui Inspector as text. The app's icon is the icon of Qontinui Runner."
+  },
+  "files": [
+    {
+      "path": "design/sources/icons/icon.png",
+      "category": "icons",
+      "title": "App icon, source picture",
+      "used_for": "The picture the app's icon files were scaled from. The app itself does not show it.",
+      "alt": "A running figure with the letter Q as its head, in turquoise and pink.",
+      "sha256": "b23320ecf0452b830549c1ef5dc010d69b9dfda3d8863f8201bd612f08648434",
+      "bytes": 228158,
+      "origin": "unknown",
+      "licence": "unknown",
+      "ai_generated": null,
+      "source": "https://github.com/qontinui/qontinui-runner/blob/55be720e36fc6f2a628556ad2410ddf685711de7/src-tauri/icons/icon.png"
+    }
+  ],
+  "framework_placed": [
+    {
+      "path": "icons/128x128.png",
+      "category": "icons",
+      "title": "App icon, 128 pixels",
+      "used_for": "A size of the app's icon in the Linux packages.",
+      "alt": "A running figure with the letter Q as its head, in turquoise and pink.",
+      "required_by": "tauri.conf.json names this path under bundle.icon.",
+      "sha256": "4c69bce7e40c7d143b5f9014254627f8bb90030ca844a05f08a6026035c270d2",
+      "bytes": 17534,
+      "origin": "unknown",
+      "licence": "unknown",
+      "ai_generated": null,
+      "source": "design/sources/icons/icon.png"
+    },
+    {
+      "path": "icons/128x128@2x.png",
+      "category": "icons",
+      "title": "App icon, 256 pixels",
+      "used_for": "A size of the app's icon in the Linux packages.",
+      "alt": "A running figure with the letter Q as its head, in turquoise and pink.",
+      "required_by": "tauri.conf.json names this path under bundle.icon.",
+      "sha256": "fbcafdd20437b62cb5e9028d550f2a52712a91d3f566110035ae3691d72290d5",
+      "bytes": 46309,
+      "origin": "unknown",
+      "licence": "unknown",
+      "ai_generated": null,
+      "source": "design/sources/icons/icon.png"
+    },
+    {
+      "path": "icons/32x32.png",
+      "category": "icons",
+      "title": "App icon, 32 pixels",
+      "used_for": "The icon of the window on Linux, and a size of the app's icon in the Linux packages.",
+      "alt": "A running figure with the letter Q as its head, in turquoise and pink.",
+      "required_by": "tauri.conf.json names this path under bundle.icon.",
+      "sha256": "04cfffba28a16fa27d6fb2e833eba4e1fcce4c68a52c5f9b1ce7d35cb6962581",
+      "bytes": 2075,
+      "origin": "unknown",
+      "licence": "unknown",
+      "ai_generated": null,
+      "source": "design/sources/icons/icon.png"
+    },
+    {
+      "path": "icons/icon.icns",
+      "category": "icons",
+      "title": "App icon for macOS",
+      "used_for": "The icon of the app on macOS.",
+      "alt": "A running figure with the letter Q as its head, in turquoise and pink.",
+      "required_by": "tauri.conf.json names this path under bundle.icon.",
+      "sha256": "bff666b2f56625963b00a1056b6f9f8c531ac61a99a2d02ac8c2ed81986f1b52",
+      "bytes": 881851,
+      "origin": "unknown",
+      "licence": "unknown",
+      "ai_generated": null,
+      "source": "design/sources/icons/icon.png"
+    },
+    {
+      "path": "icons/icon.ico",
+      "category": "icons",
+      "title": "App icon for Windows",
+      "used_for": "The icon of the app and its window on Windows.",
+      "alt": "A running figure with the letter Q as its head, in turquoise and pink.",
+      "required_by": "tauri.conf.json names this path under bundle.icon.",
+      "sha256": "2984a7f26afff869c804d494ad9a00b95af5fa410bb7c8e21d56fe9d59bf428a",
+      "bytes": 53855,
+      "origin": "unknown",
+      "licence": "unknown",
+      "ai_generated": null,
+      "source": "design/sources/icons/icon.png"
+    }
+  ],
+  "managed_elsewhere": [],
+  "libraries": [],
+  "excluded": []
+}

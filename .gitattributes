@@ -1,0 +1,8 @@
+# LF on every computer, as design-kit writes these files.
+/design/*.json text eol=lf
+
+# design/assets.json records the hash of each media file, so git must not change
+# a byte of one. These lines come last: the last match wins.
+/design/sources/** -text
+*.svg -text
+**/video/**/*.json -text
